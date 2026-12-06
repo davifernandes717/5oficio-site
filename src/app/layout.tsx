@@ -24,6 +24,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/" className="logo"><i aria-hidden="true">5º</i>5º Ofício de Notas</Link>
             <nav aria-label="Principal">
               <Link href="/#servicos">Serviços</Link>
+              <Link href="/#como-funciona">Como funciona</Link>
+              <Link href="/#duvidas">Dúvidas</Link>
               <Link href="/#quem-atende">Quem atende</Link>
               <Link href="/#contato">Contato</Link>
             </nav>
@@ -35,7 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="wrap">
             <p>{data?.endereco}</p>
             <p>{data?.horario_texto} · {data?.telefone} · {data?.email}</p>
-            <p>© {new Date().getFullYear()} 5º Ofício de Notas · <Link href="/admin">Área da equipe</Link></p>
+            <p>© {new Date().getFullYear()} 5º Ofício de Notas · <Link href="/privacidade">Privacidade</Link> · <Link href="/admin">Área da equipe</Link></p>
           </div>
         </footer>
       </body>

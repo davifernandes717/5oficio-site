@@ -3,12 +3,14 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { diaAberto, gerarSlots, proximosDias, type AgendaCfg } from "@/lib/slots";
 import type { Servico } from "@/lib/types";
 import { criarAgendamento } from "./actions";
+import Turnstile from "@/components/Turnstile";
 
 export const metadata = { title: "Agendar atendimento" };
 type SP = { servico?: string; dia?: string; hora?: string; erro?: string };
 const ERROS: Record<string, string> = {
   nome: "Informe nome e sobrenome.", cpf: "CPF inválido. Confira os 11 números.", telefone: "Informe DDD e número do WhatsApp.",
   email: "E-mail inválido.", lgpd: "Aceite o uso dos dados para continuar.",
+  robo: "Não conseguimos confirmar que você é uma pessoa. Tente de novo.", limite: "Muitas tentativas ou muitos agendamentos em aberto para este telefone. Tente mais tarde ou ligue para o cartório.",
   horario: "Esse horário acabou de ser ocupado. Escolha outro.", servico: "Escolha um serviço.", geral: "Não foi possível agendar. Tente de novo.",
 };
 const WD = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
@@ -87,6 +89,10 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
           <h3 style={{ marginBottom: 12 }}>3. Seus dados</h3>
           <input type="hidden" name="servico" value={sv.id} />
           <input type="hidden" name="inicio" value={sp.hora} />
+          <input type="hidden" name="t" value={Date.now()} />
+          <div aria-hidden="true" style={{ position: "absolute", left: -9999, height: 0, overflow: "hidden" }}>
+            <label>Não preencha<input name="site" tabIndex={-1} autoComplete="off" /></label>
+          </div>
           <div className="field"><label htmlFor="nome">Nome completo</label><input id="nome" name="nome" autoComplete="name" required /></div>
           <div className="field"><label htmlFor="cpf">CPF</label><input id="cpf" name="cpf" inputMode="numeric" autoComplete="off" required /></div>
           <div className="field"><label htmlFor="telefone">WhatsApp</label><input id="telefone" name="telefone" type="tel" inputMode="numeric" autoComplete="tel" required /></div>
@@ -95,7 +101,8 @@ export default async function Agendar({ searchParams }: { searchParams: Promise<
             <div className="field"><label htmlFor="docs">Quantos documentos da lista você já separou?</label>
               <select id="docs" name="docs" defaultValue="0">{Array.from({ length: sv.documentos.length + 1 }, (_, i) => <option key={i} value={i}>{i} de {sv.documentos.length}</option>)}</select></div>
           )}
-          <label className="check"><input type="checkbox" name="lgpd" required /><span className="small">Autorizo o uso dos meus dados somente para este atendimento, conforme a política de privacidade (LGPD).</span></label>
+          <label className="check"><input type="checkbox" name="lgpd" required /><span className="small">Autorizo o uso dos meus dados somente para este atendimento, conforme a <Link href="/privacidade" target="_blank">política de privacidade</Link> (LGPD).</span></label>
+          <Turnstile />
           <button className="btn" type="submit" style={{ marginTop: 14 }}>Confirmar agendamento</button>
         </form>
       )}

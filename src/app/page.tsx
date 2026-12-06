@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import { supabaseServer } from "@/lib/supabase/server";
-import type { Servico } from "@/lib/types";
+import type { Cartorio, Servico } from "@/lib/types";
 
 export const revalidate = 60;
 
@@ -19,6 +19,8 @@ export default async function Home() {
     .eq("ativo", true)
     .order("ordem");
   const servicos = (data ?? []) as Servico[];
+  const { data: cart } = await db.from("cartorio").select("*").single<Cartorio>();
+  const mapa = `https://www.google.com/maps?q=${encodeURIComponent(cart?.endereco ?? "Rua Presidente Bandeira, 364, Alecrim, Natal RN")}&output=embed`;
 
   return (
     <main>
@@ -38,6 +40,12 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <div className="strip" aria-hidden="true">
+        <div className="track">
+          {[...servicos, ...servicos].map((s, i) => <span key={i}>{s.nome}</span>)}
+        </div>
+      </div>
 
       <section className="sec alt" id="servicos">
         <div className="wrap">
@@ -86,6 +94,80 @@ export default async function Home() {
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="sec alt" id="como-funciona">
+        <div className="wrap">
+          <Reveal>
+            <div className="eyebrow">Como funciona</div>
+            <h2>Do agendamento ao atendimento, em quatro passos</h2>
+          </Reveal>
+          <ol className="steps">
+            {[
+              ["Escolha o serviço", "Veja valores e documentos antes de sair de casa."],
+              ["Marque dia e hora", "A agenda é do responsável pelo serviço, então o horário é real."],
+              ["Informe seus dados", "Nome, CPF e WhatsApp. O CPF fica criptografado."],
+              ["Compareça", "Leve os originais e apresente o código na recepção."],
+            ].map(([t, d], i) => (
+              <Reveal key={t} delay={i}>
+                <li className="card"><span className="n">{i + 1}</span><h3>{t}</h3><p className="muted small">{d}</p></li>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="sec" id="documentos">
+        <div className="wrap two">
+          <Reveal>
+            <div className="eyebrow">Antes de vir</div>
+            <h2>O que levar na maioria dos atendimentos</h2>
+            <p className="muted" style={{ margin: "12px 0 0", maxWidth: "46ch" }}>
+              A lista exata muda por serviço. Abra a ficha do serviço para ver os documentos específicos.
+            </p>
+          </Reveal>
+          <Reveal delay={1}>
+            <ul className="checklist">
+              {["Documento oficial com foto (original)", "CPF", "Comprovante de residência recente", "Certidões ou documentos do ato, conforme o serviço", "Documentos de todas as partes, quando houver mais de uma pessoa"].map((t) => (
+                <li key={t}><label><input type="checkbox" /> <span>{t}</span></label></li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="sec alt" id="duvidas">
+        <div className="wrap" style={{ maxWidth: 820 }}>
+          <Reveal><div className="eyebrow">Dúvidas</div><h2>Perguntas frequentes</h2></Reveal>
+          <Reveal delay={1}>
+            <div className="faq">
+              {[
+                ["Preciso agendar para ser atendido?", "O agendamento reserva o seu horário com o responsável pelo serviço e evita fila. Para saber se o serviço aceita atendimento sem hora marcada, ligue para o cartório."],
+                ["Como cancelo ou remarco?", "Ligue para o cartório com o código do agendamento. Em breve, o cancelamento também poderá ser feito pelo site."],
+                ["Onde vejo os valores?", "Na ficha de cada serviço. Os valores seguem a tabela de emolumentos e podem ser atualizados pela tabela oficial."],
+                ["Meus dados estão seguros?", "O CPF é guardado criptografado e só o responsável do serviço acessa o seu agendamento. Leia a política de privacidade."],
+                ["Recebo confirmação?", "Você recebe o código na tela. Se informar o e-mail, enviamos a confirmação e um lembrete no dia anterior."],
+              ].map(([q, a]) => (
+                <details key={q}><summary>{q}</summary><p className="muted">{a}</p></details>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="sec" id="mapa">
+        <div className="wrap two">
+          <Reveal>
+            <div className="eyebrow">Como chegar</div>
+            <h2>No Alecrim, em Natal</h2>
+            <p style={{ margin: "14px 0 4px" }}>{cart?.endereco}</p>
+            <p className="muted">{cart?.horario_texto}</p>
+            <p className="muted">{cart?.telefone}{cart?.telefone2 ? ` · ${cart.telefone2}` : ""}</p>
+          </Reveal>
+          <Reveal delay={1}>
+            <iframe className="map" title="Mapa do 5º Ofício de Notas" src={mapa} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          </Reveal>
         </div>
       </section>
     </main>

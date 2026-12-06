@@ -23,6 +23,13 @@ export async function middleware(req: NextRequest) {
   if (path.startsWith("/admin") && !path.startsWith("/admin/login") && !data.user) {
     return NextResponse.redirect(new URL("/admin/login", req.url));
   }
+  // Quem ativou o segundo fator precisa confirmar o código antes de usar o painel.
+  if (data.user && path.startsWith("/admin") && !path.startsWith("/admin/login") && !path.startsWith("/admin/verificar")) {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+      return NextResponse.redirect(new URL("/admin/verificar", req.url));
+    }
+  }
   return res;
 }
 

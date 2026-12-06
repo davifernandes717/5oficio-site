@@ -11,7 +11,7 @@ async function entrar(formData: FormData) {
     password: String(formData.get("senha") ?? ""),
   });
   if (error) redirect("/admin/login?erro=1");
-  redirect("/admin");
+  redirect("/admin"); // o middleware leva a /admin/verificar se houver segundo fator
 }
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
